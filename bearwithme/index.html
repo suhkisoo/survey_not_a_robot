@@ -2,88 +2,195 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#D6D0C0">
 <title>Bear with Me 데모 플레이 설문</title>
 <style>
-:root{--ink:#1f2933;--mute:#6b7785;--line:#e3e7ec;--bg:#f6f4ef;--card:#fff;--acc:#b5651d;--acc-soft:#fbeadb;--acc2:#2f6f62;--err:#b3261e}
+/* 글꼴: 화면에 쓰인 글자만 담은 Pretendard 부분 글꼴. 문구를 고치면 python3 tools/make_fonts.py 로 다시 만든다 */
+@font-face{font-family:"BWM Pretendard";font-weight:400;font-display:swap;src:url("fonts/bwm-400.woff2") format("woff2")}
+@font-face{font-family:"BWM Pretendard";font-weight:600;font-display:swap;src:url("fonts/bwm-600.woff2") format("woff2")}
+@font-face{font-family:"BWM Pretendard";font-weight:800;font-display:swap;src:url("fonts/bwm-800.woff2") format("woff2")}
+
+/* 색은 게임 속 노트와 번역 폰(Drive: BEAR WITH ME/Phone_Note)에서 가져왔다 */
+:root{
+  --desk:#D6D0C0;        /* 라임워시 벽 */
+  --paper:#F0E8D4;       /* 노트 속지 */
+  --paper-hi:#FBF7EE;    /* 폰의 밝은 카드 */
+  --rule:#C8D4D4;        /* 속지의 줄 */
+  --track:#D8CFB6;       /* 슬라이더 빈 구간 */
+  --ink:#34302C;
+  --sub:#665E54;
+  --teal:#24544C;
+  --teal-soft:#D6E4DC;
+  --brick:#90584B;       /* 노트 표지 */
+  --brick-ink:#8A4636;
+  --marigold:#D9AE5F;
+  --slate:#6A878D;
+  --linen:#CFC4A6;
+  --accent:var(--teal);
+  --accent-ink:var(--teal);
+  --sys:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.6;font-size:16px}
-main{max-width:680px;margin:0 auto;padding:20px 16px 120px}
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px}
-.bar-top{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:6px}
-.track{height:6px;background:var(--line);border-radius:999px;overflow:hidden}
-.fill{height:100%;background:var(--acc);border-radius:999px;transition:width .25s}
-h1{font-size:24px;margin:18px 0 6px;line-height:1.35}
-h2{font-size:19px;margin:18px 0 4px;padding-left:10px;border-left:4px solid var(--acc)}
-.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
-.card.miss{border-color:var(--err)}
-.q-title{font-size:16px;font-weight:600;margin:0 0 4px}
-.q-title .n{color:var(--acc);margin-right:6px}
-.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin:0 4px 6px 0;background:#eef1f4;color:#44515e}
-.tag.req{background:var(--acc-soft);color:#8a4a10}
-.help{color:var(--mute);font-size:14px;margin:4px 0 8px}
-.missmsg{display:none;color:var(--err);font-size:13px;margin-top:8px}
-.card.miss .missmsg{display:block}
-.opt{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;cursor:pointer;min-height:46px}
-.opt input{margin:4px 0 0;width:18px;height:18px;accent-color:var(--acc);flex:none}
-.opt:has(input:checked){border-color:var(--acc);background:#fdf6ee}
-.opt small{display:block;color:var(--mute);font-size:13px}
-.row{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:10px}
-.row:first-of-type{border-top:0;margin-top:4px;padding-top:4px}
-.row-label{font-weight:600;font-size:15px}
-.row-desc{color:var(--mute);font-size:13px}
-.scale{display:flex;justify-content:space-between;gap:6px;margin:10px 0 4px;max-width:340px}
-.scale label{flex:1;display:flex;justify-content:center;cursor:pointer}
-.scale input{position:absolute;opacity:0;width:1px;height:1px}
-.scale span{width:44px;height:44px;border:1.5px solid #c5ccd4;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;background:#fff}
-.scale input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}
-.scale input:focus-visible+span{outline:3px solid #f0c79f;outline-offset:2px}
-.ends{display:flex;justify-content:space-between;max-width:340px;font-size:12px;color:var(--mute)}
-.extras{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{cursor:pointer}
-.chip input{position:absolute;opacity:0;width:1px;height:1px}
-.chip span{display:inline-block;font-size:13px;padding:7px 12px;border:1px solid #c5ccd4;border-radius:999px;background:#fff;color:#44515e}
-.chip input:checked+span{background:#44515e;border-color:#44515e;color:#fff}
-.chip input:focus-visible+span{outline:3px solid #c5ccd4;outline-offset:2px}
-textarea,input[type=text]{width:100%;font:inherit;padding:10px 12px;border:1px solid #c5ccd4;border-radius:10px;margin-top:8px;background:#fff;color:var(--ink)}
-textarea{min-height:88px;resize:vertical}
-textarea:focus,input[type=text]:focus{outline:2px solid #f0c79f;border-color:var(--acc)}
-.subq{margin-top:14px;font-size:14px;color:#3b4652}
-.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(246,244,239,.96);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
-.nav-in{max-width:680px;margin:0 auto;display:flex;gap:10px}
-button{font:inherit;border-radius:12px;padding:13px 18px;border:1px solid #c5ccd4;background:#fff;color:var(--ink);cursor:pointer;min-height:48px}
-button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;flex:1}
-button:disabled{opacity:.5;cursor:default}
-.notice{font-size:14px;color:var(--err);margin:10px 0 0;min-height:20px}
-.test{background:#fff8e8;border:1px solid #f0dca8;border-radius:10px;padding:8px 12px;font-size:13px;margin-top:10px}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:"BWM Pretendard",var(--sys);font-size:16px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:620px;margin:0 auto;padding:0 0 150px}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+
+/* ── 색인 탭: 노트 앞가장자리의 탭 네 개가 곧 설문의 네 장 ── */
+.tabsbar{position:sticky;top:0;z-index:5;background:var(--desk);padding:10px 10px 0}
+.tabs{display:flex;align-items:flex-end;gap:4px;height:44px;margin:0;padding:0 12px;list-style:none}
+.tab{flex:1;min-width:0}
+.tab.on{flex:2.4}
+.tab button{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:30px;padding:0 8px;border:0;border-radius:9px 9px 0 0;background:var(--c);color:var(--t);font-weight:800;font-size:15px;line-height:1;cursor:pointer;transition:height .18s ease}
+.tab.on button{height:42px;cursor:default}
+.tab button:disabled{opacity:.5;cursor:default}
+.tab .lb{display:none;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab.on .lb{display:inline}
+.tab:nth-child(1){--c:var(--teal);--t:var(--paper-hi)}
+.tab:nth-child(2){--c:var(--marigold);--t:var(--ink)}
+.tab:nth-child(3){--c:var(--slate);--t:var(--paper-hi)}
+.tab:nth-child(4){--c:var(--linen);--t:var(--ink)}
+
+/* ── 속지 ── */
+.paper{position:relative;margin:0 10px;padding:26px 20px 30px;background:var(--paper);border-radius:3px 3px 12px 12px;box-shadow:2px 3px 0 #E4DAC0,4px 6px 0 #CFC5AB}
+.paper[data-sec="1"]{--accent:var(--teal);--accent-ink:var(--teal)}
+.paper[data-sec="2"]{--accent:var(--marigold);--accent-ink:#80601A}
+.paper[data-sec="3"]{--accent:var(--slate);--accent-ink:#4A666C}
+.paper[data-sec="4"]{--accent:var(--brick);--accent-ink:var(--brick-ink)}
+.sec-title{display:inline-block;margin:0;padding-bottom:7px;border-bottom:4px solid var(--accent);font-weight:800;font-size:26px;line-height:1.25;letter-spacing:-.02em}
+.sec-note{margin:10px 0 0;color:var(--sub);font-size:14.5px}
+
+.q{position:relative;padding:24px 0 22px;border-top:1px solid var(--rule)}
+.sec-head + .q{border-top:0;padding-top:20px}
+.q:last-child{padding-bottom:0}
+.q-title{margin:0;font-weight:600;font-size:17px;line-height:1.5}
+.q-num{margin-right:8px;font-weight:800;color:var(--accent-ink)}
+.q-opt{margin-left:6px;font-weight:400;font-size:13.5px;color:var(--sub);white-space:nowrap}
+.help{margin:6px 0 0;color:var(--sub);font-size:14.5px}
+.explain{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--teal-soft);color:#27423D;font-size:14.5px;line-height:1.65}
+.q.miss::before{content:"";position:absolute;left:-20px;top:24px;bottom:22px;width:5px;border-radius:0 3px 3px 0;background:var(--brick)}
+.missmsg{display:none;margin:10px 0 0;color:var(--brick-ink);font-weight:600;font-size:14px}
+.q.miss .missmsg{display:block}
+
+/* 고르기: 노트의 '목표' 체크리스트 */
+.checks{margin-top:8px}
+.check{display:flex;align-items:flex-start;gap:12px;padding:13px 2px;border-bottom:1px solid var(--rule);cursor:pointer}
+.check:last-of-type{border-bottom:0}
+.check input{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-content:center;width:22px;height:22px;margin:2px 0 0;border:2px solid var(--ink);border-radius:5px;background:transparent;cursor:pointer}
+.check input:checked::after{content:"";width:14px;height:8px;margin:-6px 0 0 3px;border-left:3.5px solid var(--brick-ink);border-bottom:3.5px solid var(--brick-ink);transform:rotate(-48deg)}
+.check-text{font-weight:600}
+.check-text small{display:block;font-weight:400;font-size:13.5px;color:var(--sub)}
+
+/* 5점 척도: 노트 '설정'의 슬라이더 */
+.ends{display:flex;justify-content:space-between;gap:16px;max-width:330px;margin-top:10px;color:var(--sub);font-size:13px;line-height:1.4}
+.ends span:last-child{text-align:right}
+.ends b{font-weight:800;color:var(--ink);margin-right:4px}
+.scale{position:relative;display:flex;justify-content:space-between;max-width:330px;margin:12px 0 0;--v:0}
+.scale::before{content:"";position:absolute;left:21px;right:21px;top:50%;height:5px;margin-top:-2.5px;border-radius:3px;background:var(--track)}
+.scale .fill{position:absolute;left:21px;top:50%;width:calc((100% - 42px) * var(--v) / 4);height:5px;margin-top:-2.5px;border-radius:3px;background:var(--teal);transition:width .18s ease}
+.scale.bipolar .fill{display:none}
+.scale label{position:relative;z-index:1;cursor:pointer}
+.scale input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.knob{display:grid;place-content:center;width:42px;height:42px;border:2px solid var(--ink);border-radius:50%;background:var(--paper-hi);font-weight:800;font-size:15px}
+.scale input:checked + .knob{background:var(--teal);border-color:var(--teal);color:var(--paper-hi)}
+.scale input:focus-visible + .knob{outline:3px solid var(--marigold);outline-offset:2px}
+.extras{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chip span{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--teal-soft);color:#27423D;font-weight:600;font-size:13.5px;line-height:1.4}
+.chip input:checked + span{background:var(--teal);color:var(--paper-hi)}
+.chip input:focus-visible + span{outline:3px solid var(--marigold);outline-offset:2px}
+
+.rows{margin-top:6px}
+.row{padding:16px 0 14px;border-bottom:1px solid var(--rule)}
+.row:last-child{border-bottom:0;padding-bottom:0}
+.row-label{font-weight:600}
+.row-label.en{font-weight:800;color:var(--teal)}
+.row-desc{color:var(--sub);font-size:13.5px}
+
+/* 적기: 줄 쳐진 속지에 바로 쓴다 */
+.lined{display:block;width:100%;min-height:96px;margin:10px 0 0;padding:0 2px;border:0;border-radius:0;background-color:transparent;background-image:linear-gradient(to bottom,transparent 31px,var(--rule) 31px);background-size:100% 32px;background-attachment:local;color:var(--ink);font-family:var(--sys);font-size:16px;line-height:32px;resize:vertical;outline:none}
+.lined::placeholder{color:#9A9282}
+.lined:focus{background-image:linear-gradient(to bottom,transparent 30px,var(--teal) 30px)}
+input.lined{min-height:32px;height:32px;resize:none}
+.subq{margin:18px 0 0;font-size:14.5px;color:var(--sub)}
+
+/* ── 아래 버튼 ── */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:26px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--desk) 72%,rgba(214,208,192,0))}
+.nav-in{max-width:600px;margin:0 auto}
+.notice{min-height:0;margin:0 4px 8px;color:var(--brick-ink);font-weight:600;font-size:14px}
+.notice:empty{display:none}
+.btns{display:flex;gap:10px}
+.btn{min-height:52px;padding:0 24px;border:2px solid var(--ink);border-radius:999px;background:var(--paper-hi);color:var(--ink);font-weight:600;font-size:16px;cursor:pointer}
+.btn.primary{flex:1;border-color:var(--teal);background:var(--teal);color:var(--paper-hi);font-weight:800}
+.btn:disabled{opacity:.55;cursor:default}
+
+/* ── 첫 화면: 책상 위에 놓인 노트 ── */
+.intro{padding:34px 24px 0}
+.cover-wrap{display:flex;justify-content:center;padding:6px 0 44px}
+.cover{position:relative;width:min(62vw,236px);aspect-ratio:5/6.5;border-radius:5px 13px 13px 5px;background:var(--brick);box-shadow:inset 13px 0 0 #7C4A3F,4px 4px 0 var(--paper),6px 7px 0 #7C4A3F,0 26px 30px -18px rgba(52,48,44,.55);transform:rotate(-3deg)}
+.cover-label{position:absolute;left:28px;right:42px;top:17%;padding:13px 14px 14px;border-radius:5px;background:#F1E7CB}
+.cover-label h1{margin:0;font-weight:800;font-size:25px;line-height:1.08;letter-spacing:-.025em}
+.cover-label p{margin:5px 0 0;font-weight:600;font-size:13.5px;line-height:1.3}
+.cover-band{position:absolute;top:-2px;bottom:-5px;right:24px;width:10px;border-radius:2px;background:var(--slate)}
+.cover-ribbon{position:absolute;left:36%;bottom:-26px;width:10px;height:34px;background:var(--marigold);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.cover-tab{position:absolute;left:100%;width:9px;height:24px;margin-left:3px;border-radius:0 4px 4px 0}
+.cover-tab:nth-of-type(1){top:30%;background:var(--teal)}
+.cover-tab:nth-of-type(2){top:42%;background:var(--marigold)}
+.cover-tab:nth-of-type(3){top:54%;background:var(--slate)}
+.cover-tab:nth-of-type(4){top:66%;background:var(--linen)}
+.intro-lead{margin:0;font-size:16.5px;line-height:1.7}
+.intro-list{margin:16px 0 0;padding:0;list-style:none;color:#544D44;font-size:14.5px}
+.intro-list li{position:relative;padding:8px 0 8px 18px;border-top:1px solid #C2BBA9}
+.intro-list li::before{content:"";position:absolute;left:2px;top:17px;width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.test{margin:16px 0 0;padding:10px 14px;border-radius:12px;background:#EBD9A8;font-size:14px}
+
+/* ── 마지막 화면: 노트의 '오늘 배운 말' ── */
+.done{margin-top:34px}
+.learned{display:flex;align-items:baseline;gap:16px;margin:18px 0 0;padding:6px 2px 12px;border-bottom:1px solid var(--rule)}
+.learned b{font-weight:800;font-size:24px;color:var(--teal)}
+.learned span{color:var(--sub)}
+.done-text{margin:18px 0 0}
+.done .btn{margin-top:24px}
+
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.center{text-align:center;padding:40px 8px}
-.center h1{margin-bottom:10px}
-ul.plain{margin:8px 0;padding-left:20px}
+
+@media (prefers-reduced-motion:no-preference){
+  .paper.turn-next{animation:turn-next .22s ease-out}
+  .paper.turn-prev{animation:turn-prev .22s ease-out}
+  @keyframes turn-next{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+  @keyframes turn-prev{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+}
+@media (min-width:560px){
+  .paper{padding:34px 36px 38px}
+  .q.miss::before{left:-36px}
+  .intro{padding-top:56px}
+}
 </style>
 </head>
 <body>
 <main>
-  <div class="bar" id="bar" hidden>
-    <div class="bar-top"><span id="barLabel"></span><span id="barCount"></span></div>
-    <div class="track"><div class="fill" id="barFill"></div></div>
-  </div>
+  <nav class="tabsbar" id="tabsbar" aria-label="설문 단계" hidden><ol class="tabs" id="tabs"></ol></nav>
   <div id="view"></div>
   <div class="hp" aria-hidden="true"><label>이 칸은 비워 두세요<input type="text" id="hp" tabindex="-1" autocomplete="off"></label></div>
+  <noscript><p style="padding:24px">이 설문은 자바스크립트를 켜야 볼 수 있습니다.</p></noscript>
 </main>
 <div class="nav" id="nav" hidden><div class="nav-in">
-  <button type="button" id="prev">이전</button>
-  <button type="button" id="next" class="primary">다음</button>
+  <p class="notice" id="notice" role="status"></p>
+  <div class="btns">
+    <button type="button" class="btn" id="prev">이전</button>
+    <button type="button" class="btn primary" id="next">다음</button>
+  </div>
 </div></div>
 
 <script>
 /* ===== 설정. 여기만 고치면 됩니다 ===== */
 var CONFIG = {
-  ENDPOINT: 'https://script.google.com/macros/s/AKfycbwHVG4F5xJ6Zh8s-L3MDJdpKPaFpvEueP2q83gXN5L-XQAS--0ZVHRQlNr8AE1kWgI/exec',                 // Apps Script 웹 앱 /exec 주소. 비어 있으면 테스트 모드(저장 안 됨)
+  ENDPOINT: 'https://script.google.com/macros/s/AKfycbwHVG4F5xJ6Zh8s-L3MDJdpKPaFpvEueP2q83gXN5L-XQAS--0ZVHRQlNr8AE1kWgI/exec', // 비우면 테스트 모드(저장 안 됨)
   FORM_VERSION: 'bwm-demo-v2',
-  STRICT_REQUIRED: true,        // false로 바꾸면 필수 문항도 한 번 안내 후 넘어갈 수 있음
+  STRICT_REQUIRED: true,        // false로 바꾸면 Q1만 막고 나머지는 한 번 안내한 뒤 넘어갈 수 있음
   DRAFT_KEY: 'bwm_demo_survey_draft'
 };
 
@@ -93,19 +200,20 @@ var SITS = [
   { id: 'class', label: '학교 수업 듣기' }
 ];
 var FEATURES = [
-  { id: 'context',  label: '상황·화면 속 단서', desc: '가게 진열대, 구인 안내, 강의 슬라이드, 물건과 장소' },
+  { id: 'context',  label: '상황과 화면 속 단서', desc: '가게 진열대, 구인 안내, 강의 슬라이드, 물건과 장소' },
   { id: 'voice',    label: '상대의 영어 목소리와 말', desc: '상대가 영어로 말하고 되묻는 장면' },
   { id: 'reaction', label: '상대의 반응', desc: '말풍선 아이콘(듣는 중, 말하는 중, 답답함)과 인내심 표시' },
   { id: 'bear',     label: '곰이 사람으로 변하는 모습', desc: '내가 알아들을수록 상대가 곰에서 사람으로 바뀜' },
   { id: 'phone',    label: '폰 번역', desc: '들은 말을 한국어로 보기, 한국어로 말해 영어로 옮기기' },
   { id: 'quick',    label: '빠른 대답 버튼', desc: 'Water. / This one. / Sorry? 등 6개' },
-  { id: 'gesture',  label: '가리키기·손짓', desc: '가리키기, 물건 들기, 엄지 척, 손바닥, 손 흔들기' },
+  { id: 'gesture',  label: '가리키기와 손짓', desc: '가리키기, 물건 들기, 엄지 척, 손바닥, 손 흔들기' },
   { id: 'note',     label: '노트의 단어 페이지와 영수증', desc: '처음 쓴 표현, 해결 방법, 곰 지수 기록' },
   { id: 'caption',  label: '강의 자막', desc: '수업 장면의 자막', onlyIf: 'class' }
 ];
 
 var A = {};          // 답안
-var step = 0;        // 0 인트로, 1~4 설문, 5 완료
+var step = 0;        // 0 첫 화면, 1~4 설문, 5 완료
+var maxStep = 1;     // 지금까지 가 본 가장 뒤 단계
 var startedAt = null;
 var responseId = null;
 var sending = false;
@@ -115,11 +223,11 @@ function played() { return SITS.filter(function (s) { return (A.q1_played || [])
 function has(key, code) { return (A[key] || []).indexOf(code) !== -1; }
 
 var STEPS = [
-  { title: '① 플레이한 상황', qs: [
-    { id: 'q1_played', n: 'Q1', type: 'multi', req: true, title: '어떤 상황을 플레이했나요?', tags: ['복수 선택'],
+  { tab: '상황', title: '플레이한 상황', qs: [
+    { id: 'q1_played', n: 'Q1', type: 'multi', req: true, title: '어떤 상황을 플레이했나요?', help: '해 본 것을 모두 골라 주세요.',
       options: SITS.map(function (s) { return { code: s.id, label: s.label }; }) }
   ]},
-  { title: '② 상황별 영어 경험', qs: [
+  { tab: '영어 경험', title: '상황별 영어 경험', note: '앞에서 고른 상황에 대해서만 묻습니다.', qs: [
     { id: 'q2', n: 'Q2', type: 'matrix', req: true, title: '플레이한 상황에서 상대가 영어로 무엇을 말하거나 묻는지 얼마나 이해했나요?',
       rows: played, lo: '거의 이해하지 못했다', hi: '거의 다 이해했다' },
     { id: 'q3', n: 'Q3', type: 'matrix', req: true, title: '그 상황에서 내가 영어로 할 말이나 대답을 얼마나 쉽게 떠올릴 수 있었나요?',
@@ -129,8 +237,8 @@ var STEPS = [
     { id: 'q5_stuck', n: 'Q5', type: 'textarea', title: '영어가 막힌 순간이 있었나요? 있었다면 어느 상황에서 무엇이 어려웠나요?',
       help: '예: 말이 너무 빨랐다, 단어를 몰랐다, 뜻은 알았지만 대답이 떠오르지 않았다, 다음에 뭘 해야 할지 몰랐다.' }
   ]},
-  { title: '③ 이 게임의 언어 학습 방식', qs: [
-    { id: 'q6_methods', n: 'Q6', type: 'multi', req: true, rerender: true, title: '상대와 의사소통할 때 주로 어떤 방법을 썼나요?', tags: ['복수 선택'],
+  { tab: '학습 방식', title: '이 게임의 언어 학습 방식', qs: [
+    { id: 'q6_methods', n: 'Q6', type: 'multi', req: true, rerender: true, title: '상대와 의사소통할 때 주로 어떤 방법을 썼나요?', help: '쓴 방법을 모두 골라 주세요.',
       options: [
         { code: 'speak',   label: '영어로 직접 말했다', sub: '마이크' },
         { code: 'quick',   label: '빠른 대답 버튼을 눌렀다', sub: 'Water. / This one. / Yes. / No. / Sorry? / Thank you.' },
@@ -139,7 +247,7 @@ var STEPS = [
         { code: 'phone',   label: '폰 번역을 썼다' },
         { code: 'failed',  label: '어떤 방법으로도 해결하지 못했다' }
       ] },
-    { id: 'q7_phone_why', n: 'Q7', type: 'multi', rerender: true, title: '폰 번역을 쓴 이유는 무엇이었나요?', tags: ['복수 선택'],
+    { id: 'q7_phone_why', n: 'Q7', type: 'multi', rerender: true, title: '폰 번역을 쓴 이유는 무엇이었나요?', help: '해당하는 것을 모두 골라 주세요.',
       show: function () { return has('q6_methods', 'phone'); },
       options: [
         { code: 'listen',  label: '상대가 한 말을 알아듣지 못해서' },
@@ -154,19 +262,19 @@ var STEPS = [
       lo: '전혀 도움 안 됨', hi: '매우 도움 됨', extras: [{ code: 'na', label: '쓰거나 보지 않음' }] },
     { id: 'q9_feedback', n: 'Q9', type: 'scale', req: true, title: '내가 한 말이나 행동이 상대에게 통했는지 알 수 있었나요?',
       lo: '전혀 알 수 없었다', hi: '바로 알 수 있었다',
-      textKey: 'q9_how', textLabel: '(선택) 무엇을 보고 알았나요? 예: 상대의 대답, 표정, 곰이 변하는 모습, 영수증' },
+      textKey: 'q9_how', textLabel: '무엇을 보고 알았나요? 예: 상대의 대답, 표정, 곰이 변하는 모습, 영수증' },
     { id: 'q10', n: 'Q10', type: 'matrix', req: true, title: '아래 문장에 얼마나 동의하나요?',
       rows: function () { return [
         { id: 'method', label: '정답을 고르지 않고 상황 속에서 직접 말하고 반응을 보는 방식이 영어를 익히는 데 도움이 될 것 같다.' },
         { id: 'burden', label: '영어를 모르는 상태로 시작해도 부담이 크지 않았다.' },
         { id: 'reuse',  label: '새로 들은 표현을 다음 장면이나 노트에서 다시 보고 써보고 싶어졌다.' }
-      ]; }, lo: '전혀 그렇지 않다', hi: '매우 그렇다', plainRows: true },
-    { id: 'q11_note', n: 'Q11', type: 'scale', req: true, title: '앱이나 교재로 단어를 외우는 기존 방식과 비교해, 이 게임의 단어장(노트)을 어떻게 생각하나요?',
-      help: '〈Bear with Me〉의 단어장(노트)은 단어를 미리 외우게 하지 않습니다. 상황 속에서 내가 실제로 말한 영어를, 그때의 대화(상대의 질문, 한국어 번역, 내 대답)와 함께 모아서 보여줍니다. 이렇게 모인 단어는 상대의 말에도 영향을 줍니다. 상대는 가능한 한 내가 아는 단어로 말하려 하고, 내가 모르는 단어가 나오면 상대가 잠깐 곰처럼 보입니다.',
+      ]; }, lo: '전혀 그렇지 않다', hi: '매우 그렇다' },
+    { id: 'q11_note', n: 'Q11', type: 'scale', req: true, bipolar: true, title: '앱이나 교재로 단어를 외우는 기존 방식과 비교해, 이 게임의 단어장(노트)을 어떻게 생각하나요?',
+      explain: 'Bear with Me의 단어장(노트)은 단어를 미리 외우게 하지 않습니다. 상황 속에서 내가 실제로 말한 영어를, 그때의 대화(상대의 질문, 한국어 번역, 내 대답)와 함께 모아서 보여줍니다. 이렇게 모인 단어는 상대의 말에도 영향을 줍니다. 상대는 가능한 한 내가 아는 단어로 말하려 하고, 내가 모르는 단어가 나오면 상대가 잠깐 곰처럼 보입니다.',
       lo: '기존 방식이 훨씬 낫다', hi: '이 단어장이 훨씬 낫다', extras: [{ code: 'na', label: '노트를 열어보지 않았다' }],
-      textKey: 'q11_why', textLabel: '(선택) 그렇게 생각한 이유를 적어주세요. 기존 방식과 비교해 좋았던 점이나 아쉬웠던 점이면 됩니다.' }
+      textKey: 'q11_why', textLabel: '그렇게 생각한 이유를 적어주세요. 기존 방식과 비교해 좋았던 점이나 아쉬웠던 점이면 됩니다.' }
   ]},
-  { title: '④ 실제 상황 자신감과 개선점', qs: [
+  { tab: '자신감과 개선', title: '실제 상황 자신감과 개선점', qs: [
     { id: 'q12', n: 'Q12', type: 'matrix', req: true, title: '비슷한 상황을 현실에서 만난다면, 영어를 써볼 자신이 얼마나 있나요?',
       rows: played, lo: '전혀 자신 없다', hi: '매우 자신 있다' },
     { id: 'q13_change', n: 'Q13', type: 'textarea', title: '영어를 더 잘 이해하거나 연습할 수 있도록, 게임에서 한 가지를 바꾼다면 무엇이 좋을까요?' }
@@ -175,12 +283,14 @@ var STEPS = [
 
 /* ===== 임시 저장 ===== */
 function saveDraft() {
-  try { localStorage.setItem(CONFIG.DRAFT_KEY, JSON.stringify({ A: A, step: step, startedAt: startedAt, responseId: responseId })); } catch (e) {}
+  try { localStorage.setItem(CONFIG.DRAFT_KEY, JSON.stringify({ A: A, step: step, maxStep: maxStep, startedAt: startedAt, responseId: responseId })); } catch (e) {}
 }
 function loadDraft() {
   try {
     var d = JSON.parse(localStorage.getItem(CONFIG.DRAFT_KEY) || 'null');
-    if (d && d.A && d.step >= 1 && d.step <= STEPS.length) { A = d.A; step = d.step; startedAt = d.startedAt; responseId = d.responseId; }
+    if (d && d.A && d.step >= 1 && d.step <= STEPS.length) {
+      A = d.A; step = d.step; maxStep = Math.max(d.maxStep || d.step, d.step); startedAt = d.startedAt; responseId = d.responseId;
+    }
   } catch (e) {}
 }
 function clearDraft() { try { localStorage.removeItem(CONFIG.DRAFT_KEY); } catch (e) {} }
@@ -192,16 +302,22 @@ function newId() {
 /* ===== 그리기 ===== */
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function visible(q) { return !q.show || q.show(); }
+var $ = function (id) { return document.getElementById(id); };
 
-function scaleHtml(key, lo, hi, extras) {
-  var v = A[key], h = '<div class="scale" role="radiogroup">';
+function endsHtml(q) {
+  return '<div class="ends"><span><b>1</b>' + esc(q.lo) + '</span><span><b>5</b>' + esc(q.hi) + '</span></div>';
+}
+function scaleHtml(key, q, label, withEnds) {
+  var v = A[key], n = typeof v === 'number' ? v - 1 : 0;
+  var h = '<div class="scale' + (q.bipolar ? ' bipolar' : '') + '" role="radiogroup" aria-label="' + esc(label) + '" data-key="' + key + '" style="--v:' + n + '"><i class="fill"></i>';
   for (var i = 1; i <= 5; i++) {
-    h += '<label><input type="radio" name="' + key + '" value="' + i + '"' + (v === i ? ' checked' : '') + '><span>' + i + '</span></label>';
+    h += '<label><input type="radio" name="' + key + '" value="' + i + '" aria-label="5점 중 ' + i + '점"' + (v === i ? ' checked' : '') + '><span class="knob">' + i + '</span></label>';
   }
-  h += '</div><div class="ends"><span>1 ' + esc(lo) + '</span><span>5 ' + esc(hi) + '</span></div>';
-  if (extras && extras.length) {
+  h += '</div>';
+  if (withEnds) h += endsHtml(q);
+  if (q.extras && q.extras.length) {
     h += '<div class="extras">';
-    extras.forEach(function (x) {
+    q.extras.forEach(function (x) {
       h += '<label class="chip"><input type="radio" name="' + key + '" value="' + x.code + '"' + (v === x.code ? ' checked' : '') + '><span>' + esc(x.label) + '</span></label>';
     });
     h += '</div>';
@@ -210,64 +326,84 @@ function scaleHtml(key, lo, hi, extras) {
 }
 
 function qHtml(q) {
-  var h = '<section class="card" data-q="' + q.id + '"><p class="q-title"><span class="n">' + q.n + '</span>' + esc(q.title) + '</p>';
-  h += '<span class="tag' + (q.req ? ' req' : '') + '">' + (q.req ? '필수' : '선택') + '</span>';
-  (q.tags || []).forEach(function (t) { h += '<span class="tag">' + esc(t) + '</span>'; });
+  var h = '<section class="q" data-q="' + q.id + '"><h3 class="q-title"><span class="q-num">' + q.n + '</span>' + esc(q.title) + (q.req ? '' : '<span class="q-opt">선택</span>') + '</h3>';
   if (q.help) h += '<p class="help">' + esc(q.help) + '</p>';
+  if (q.explain) h += '<p class="explain">' + esc(q.explain) + '</p>';
 
   if (q.type === 'multi') {
+    h += '<div class="checks">';
     q.options.forEach(function (o) {
-      h += '<label class="opt"><input type="checkbox" name="' + q.id + '" value="' + o.code + '"' + (has(q.id, o.code) ? ' checked' : '') + '><span>' + esc(o.label) + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</span></label>';
+      h += '<label class="check"><input type="checkbox" name="' + q.id + '" value="' + o.code + '"' + (has(q.id, o.code) ? ' checked' : '') + '><span class="check-text">' + esc(o.label) + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</span></label>';
     });
+    h += '</div>';
     if (q.otherKey && has(q.id, 'other')) {
-      h += '<input type="text" name="' + q.otherKey + '" maxlength="300" placeholder="직접 입력" value="' + esc(A[q.otherKey] || '') + '">';
+      h += '<input type="text" class="lined" name="' + q.otherKey + '" maxlength="300" placeholder="여기에 적어 주세요" aria-label="기타 이유" value="' + esc(A[q.otherKey] || '') + '">';
     }
   } else if (q.type === 'matrix') {
+    h += endsHtml(q) + '<div class="rows">';
     q.rows().forEach(function (r) {
-      h += '<div class="row"><div class="row-label"' + (q.plainRows ? ' style="font-weight:500"' : '') + '>' + esc(r.label) + '</div>';
+      h += '<div class="row"><div class="row-label">' + esc(r.label) + '</div>';
       if (r.desc) h += '<div class="row-desc">' + esc(r.desc) + '</div>';
-      h += scaleHtml(q.id + '_' + r.id, q.lo, q.hi, q.extras) + '</div>';
+      h += scaleHtml(q.id + '_' + r.id, q, r.label) + '</div>';
     });
+    h += '</div>';
   } else if (q.type === 'scale') {
-    h += scaleHtml(q.id, q.lo, q.hi, q.extras);
-    if (q.textKey) h += '<p class="subq">' + esc(q.textLabel) + '</p><textarea name="' + q.textKey + '" maxlength="1500">' + esc(A[q.textKey] || '') + '</textarea>';
+    h += scaleHtml(q.id, q, q.title, true);
+    if (q.textKey) h += '<p class="subq">' + esc(q.textLabel) + '<span class="q-opt">선택</span></p><textarea class="lined" name="' + q.textKey + '" maxlength="1500" placeholder="여기에 적어 주세요" aria-label="' + esc(q.textLabel) + '">' + esc(A[q.textKey] || '') + '</textarea>';
   } else if (q.type === 'textarea') {
-    h += '<textarea name="' + q.id + '" maxlength="1500">' + esc(A[q.id] || '') + '</textarea>';
+    h += '<textarea class="lined" name="' + q.id + '" maxlength="1500" placeholder="여기에 적어 주세요" aria-label="' + esc(q.title) + '">' + esc(A[q.id] || '') + '</textarea>';
   }
   h += '<p class="missmsg">이 문항에 답해 주세요.</p></section>';
   return h;
 }
 
-var $ = function (id) { return document.getElementById(id); };
+function tabsHtml() {
+  return STEPS.map(function (s, i) {
+    var n = i + 1, on = n === step;
+    return '<li class="tab' + (on ? ' on' : '') + '"><button type="button" data-step="' + n + '"' + (on ? ' aria-current="step"' : '') + (n > maxStep ? ' disabled' : '') +
+      ' aria-label="' + n + '장 ' + esc(s.title) + '">' + n + '<span class="lb">' + esc(s.tab) + '</span></button></li>';
+  }).join('');
+}
 
-function render(keepScroll) {
+function render(mode) {       // mode: 'next' | 'prev' | 'keep' | undefined
   var view = $('view'), y = window.scrollY;
   var inSurvey = step >= 1 && step <= STEPS.length;
-  $('bar').hidden = !inSurvey; $('nav').hidden = !inSurvey;
+  $('tabsbar').hidden = !inSurvey; $('nav').hidden = !(inSurvey || step === 0);
+  $('notice').textContent = '';
 
   if (step === 0) {
-    view.innerHTML = '<h1>〈Bear with Me〉 데모 플레이 설문</h1><p class="sub">13문항 · 약 5분</p>' +
-      '<div class="card"><p style="margin:0">이 설문은 데모를 플레이하면서 일상 속 영어를 이해하고 사용한 경험, 그리고 게임이 영어를 익히도록 돕는 방식이 어땠는지 알아보기 위한 것입니다. 영어 실력을 평가하는 설문이 아니니, 직접 해본 상황을 기준으로 편하게 답해주세요.</p>' +
-      '<ul class="plain help"><li>응답은 익명으로 저장되며 이름이나 연락처를 묻지 않습니다.</li><li>제출 전에 그만두시면 아무것도 저장되지 않습니다.</li></ul></div>' +
-      (CONFIG.ENDPOINT ? '' : '<div class="test">테스트 모드입니다. 저장 주소가 설정되지 않아 응답이 저장되지 않습니다.</div>') +
-      '<button type="button" class="primary" id="start" style="width:100%;margin-top:14px">설문 시작</button>';
-    $('start').onclick = function () { A = {}; startedAt = Date.now(); responseId = newId(); step = 1; saveDraft(); render(); };
+    view.innerHTML = '<div class="intro">' +
+      '<div class="cover-wrap"><div class="cover">' +
+        '<i class="cover-tab"></i><i class="cover-tab"></i><i class="cover-tab"></i><i class="cover-tab"></i>' +
+        '<div class="cover-label"><h1>Bear<br>with Me</h1><p>데모 플레이 설문</p></div>' +
+        '<i class="cover-band"></i><i class="cover-ribbon"></i>' +
+      '</div></div>' +
+      '<p class="intro-lead">데모를 플레이하면서 일상 속 영어를 이해하고 써 본 경험, 그리고 게임이 영어를 익히도록 돕는 방식이 어땠는지 묻습니다. 영어 실력을 평가하는 설문이 아니니, 직접 해본 상황을 기준으로 편하게 답해주세요.</p>' +
+      '<ul class="intro-list"><li>13문항이고 5분쯤 걸립니다.</li><li>이름이나 연락처를 묻지 않고, 응답은 익명으로 저장됩니다.</li><li>보내기 전에 그만두시면 아무것도 저장되지 않습니다.</li></ul>' +
+      (CONFIG.ENDPOINT ? '' : '<p class="test">테스트 모드입니다. 저장 주소가 설정되지 않아 응답이 저장되지 않습니다.</p>') +
+      '</div>';
+    $('prev').hidden = true;
+    $('next').textContent = '설문 시작';
+    $('next').disabled = false;
   } else if (inSurvey) {
     var s = STEPS[step - 1];
-    view.innerHTML = '<h2>' + esc(s.title) + '</h2>' + s.qs.filter(visible).map(qHtml).join('') + '<p class="notice" id="notice" role="status"></p>';
-    $('barLabel').textContent = s.title;
-    $('barCount').textContent = step + ' / ' + STEPS.length;
-    $('barFill').style.width = (step / STEPS.length * 100) + '%';
-    $('prev').hidden = false;
-    $('next').textContent = step === STEPS.length ? '제출' : '다음';
-    $('next').disabled = false;
+    $('tabs').innerHTML = tabsHtml();
+    view.innerHTML = '<div class="paper' + (mode === 'next' ? ' turn-next' : mode === 'prev' ? ' turn-prev' : '') + '" data-sec="' + step + '">' +
+      '<header class="sec-head"><h2 class="sec-title">' + esc(s.title) + '</h2>' + (s.note ? '<p class="sec-note">' + esc(s.note) + '</p>' : '') + '</header>' +
+      s.qs.filter(visible).map(qHtml).join('') + '</div>';
+    $('prev').hidden = step === 1;
+    $('next').textContent = step === STEPS.length ? '응답 보내기' : '다음';
+    $('next').disabled = false; $('prev').disabled = false;
   } else {
-    view.innerHTML = '<div class="center"><h1>응답이 제출되었습니다</h1><p>플레이하고 의견 남겨 주셔서 감사합니다.</p>' +
-      (CONFIG.ENDPOINT ? '' : '<div class="test">테스트 모드라 실제로 저장되지는 않았습니다.</div>') +
-      '<button type="button" id="again" style="margin-top:24px">새 응답 시작</button></div>';
-    $('again').onclick = function () { A = {}; step = 0; startedAt = null; responseId = null; clearDraft(); render(); };
+    view.innerHTML = '<div class="paper done turn-next" data-sec="1">' +
+      '<h2 class="sec-title">오늘 배운 말</h2>' +
+      '<p class="learned"><b>Thank you.</b><span>고마워요</span></p>' +
+      '<p class="done-text">응답을 보냈어요. 플레이하고 의견을 남겨 주셔서 감사합니다.</p>' +
+      (CONFIG.ENDPOINT ? '' : '<p class="test">테스트 모드라 실제로 저장되지는 않았습니다.</p>') +
+      '<button type="button" class="btn" id="again">새 응답 시작</button></div>';
+    $('again').onclick = function () { A = {}; step = 0; maxStep = 1; startedAt = null; responseId = null; clearDraft(); render(); };
   }
-  if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
+  window.scrollTo(0, mode === 'keep' ? y : 0);
 }
 
 /* ===== 입력 처리 ===== */
@@ -275,6 +411,10 @@ function findQ(key) {
   var found = null;
   STEPS.forEach(function (s) { s.qs.forEach(function (q) { if (q.id === key) found = q; }); });
   return found;
+}
+function clearMiss(t) {
+  var q = t.closest && t.closest('.q'); if (q) q.classList.remove('miss');
+  softWarned = false; $('notice').textContent = '';
 }
 $('view').addEventListener('change', function (e) {
   var t = e.target; if (!t.name) return;
@@ -284,20 +424,26 @@ $('view').addEventListener('change', function (e) {
     if (!t.checked && i !== -1) arr.splice(i, 1);
     A[t.name] = arr;
     var q = findQ(t.name);
-    if (q && q.rerender) render(true);
+    if (q && q.rerender) { saveDraft(); render('keep'); return; }
   } else if (t.type === 'radio') {
-    A[t.name] = /^\d+$/.test(t.value) ? Number(t.value) : t.value;
+    var num = /^\d+$/.test(t.value);
+    A[t.name] = num ? Number(t.value) : t.value;
+    var sc = document.querySelector('.scale[data-key="' + t.name + '"]');
+    if (sc) sc.style.setProperty('--v', num ? Number(t.value) - 1 : 0);
   }
-  var card = t.closest && t.closest('.card'); if (card) card.classList.remove('miss');
-  softWarned = false; saveDraft();
+  clearMiss(t); saveDraft();
 });
 $('view').addEventListener('input', function (e) {
   var t = e.target;
-  if (t.tagName === 'TEXTAREA' || t.type === 'text') {
-    A[t.name] = t.value;
-    var card = t.closest && t.closest('.card'); if (card) card.classList.remove('miss');
-    softWarned = false; saveDraft();
-  }
+  if (t.tagName === 'TEXTAREA' || t.type === 'text') { A[t.name] = t.value; clearMiss(t); saveDraft(); }
+});
+$('tabs').addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('button[data-step]'); if (!b || sending) return;
+  var n = Number(b.getAttribute('data-step'));
+  if (n === step || n > maxStep) return;
+  if (n > step && !validate()) return;
+  var dir = n > step ? 'next' : 'prev';
+  step = n; saveDraft(); render(dir);
 });
 
 function answered(q) {
@@ -308,14 +454,14 @@ function answered(q) {
 }
 function validate() {
   var missing = STEPS[step - 1].qs.filter(function (q) { return visible(q) && q.req && !answered(q); });
-  Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) { c.classList.remove('miss'); });
+  Array.prototype.forEach.call(document.querySelectorAll('.q'), function (c) { c.classList.remove('miss'); });
   if (!missing.length) return true;
   missing.forEach(function (q) { var c = document.querySelector('[data-q="' + q.id + '"]'); if (c) c.classList.add('miss'); });
   var hardBlock = CONFIG.STRICT_REQUIRED || missing.some(function (q) { return q.id === 'q1_played'; });
   if (!hardBlock && softWarned) return true;
   softWarned = true;
-  $('notice').textContent = hardBlock ? '필수 문항 ' + missing.length + '개에 답해 주세요.' : '답하지 않은 문항이 있어요. 그대로 넘어가려면 한 번 더 눌러 주세요.';
-  var first = document.querySelector('.card.miss'); if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $('notice').textContent = hardBlock ? '아직 답하지 않은 문항이 ' + missing.length + '개 있어요.' : '답하지 않은 문항이 있어요. 그대로 넘어가려면 한 번 더 눌러 주세요.';
+  var first = document.querySelector('.q.miss'); if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
   return false;
 }
 
@@ -341,15 +487,15 @@ function submit() {
   if (sending) return;
   sending = true;
   $('next').disabled = true; $('prev').disabled = true;
-  $('notice').textContent = '보내는 중입니다.';
+  $('next').textContent = '보내는 중';
   var payload = { kind: 'response', response_id: responseId, form_version: CONFIG.FORM_VERSION, hp: $('hp').value, answers: collect() };
-  var done = function () { sending = false; $('prev').disabled = false; clearDraft(); step = STEPS.length + 1; render(); };
+  var done = function () { sending = false; clearDraft(); step = STEPS.length + 1; render('next'); };
   if (!CONFIG.ENDPOINT) { try { console.log('테스트 모드 payload', payload); } catch (e) {} done(); return; }
   var delays = [2000, 5000, 10000];
   var attempt = function (i) {
     return post(payload).catch(function (err) {
       if (i >= delays.length) throw err;
-      $('notice').textContent = '연결이 불안정합니다. 다시 시도하는 중입니다. (' + (i + 1) + '/' + delays.length + ')';
+      $('notice').textContent = '연결이 불안정해요. 다시 보내는 중입니다. (' + (i + 1) + '/' + delays.length + ')';
       return wait(delays[i]).then(function () { return attempt(i + 1); });
     });
   };
@@ -357,22 +503,22 @@ function submit() {
     sending = false;
     $('prev').disabled = false; $('next').disabled = false;
     $('next').textContent = '다시 보내기';
-    $('notice').textContent = '전송하지 못했습니다. 답안은 그대로 남아 있어요. 연결을 확인하고 다시 보내기를 눌러 주세요.';
+    $('notice').textContent = '응답을 보내지 못했어요. 답안은 그대로 남아 있으니, 연결을 확인하고 다시 보내기를 눌러 주세요.';
   });
 }
 
 $('next').onclick = function () {
+  if (step === 0) { A = {}; startedAt = Date.now(); responseId = newId(); step = 1; maxStep = 1; saveDraft(); render('next'); return; }
   if (sending || !validate()) return;
   softWarned = false;
   if (step === STEPS.length) { submit(); return; }
-  step++; saveDraft(); render();
+  step++; if (step > maxStep) maxStep = step;
+  saveDraft(); render('next');
 };
 $('prev').onclick = function () {
-  if (sending) return;
+  if (sending || step <= 1) return;
   softWarned = false;
-  step = Math.max(0, step - 1);
-  if (step === 0) step = 1; else { saveDraft(); }
-  render();
+  step--; saveDraft(); render('prev');
 };
 
 loadDraft();

@@ -3,7 +3,7 @@
 // 2. 배포 → 새 배포 → 웹 앱, 실행 계정 "나", 액세스 "모든 사용자".
 // 3. 나온 /exec 주소를 index.html의 CONFIG.ENDPOINT에 넣는다.
 
-const SHEET_ID = '1mzePHhKzJBfg1rHJVlHslQIdyVdR4jciu7yebvrbtoQ';
+const SHEET_ID = 'PUT_SPREADSHEET_ID_HERE';
 const RESP_SHEET = 'responses';
 const RESP_COLS = [
   'response_id', 'submitted_at', 'form_version', 'duration_sec',
