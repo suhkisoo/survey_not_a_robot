@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bear with Me 데모 플레이 설문</title>
+<style>
+:root{--ink:#1f2933;--mute:#6b7785;--line:#e3e7ec;--bg:#f6f4ef;--card:#fff;--acc:#b5651d;--acc-soft:#fbeadb;--acc2:#2f6f62;--err:#b3261e}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.6;font-size:16px}
+main{max-width:680px;margin:0 auto;padding:20px 16px 120px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px}
+.bar-top{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:6px}
+.track{height:6px;background:var(--line);border-radius:999px;overflow:hidden}
+.fill{height:100%;background:var(--acc);border-radius:999px;transition:width .25s}
+h1{font-size:24px;margin:18px 0 6px;line-height:1.35}
+h2{font-size:19px;margin:18px 0 4px;padding-left:10px;border-left:4px solid var(--acc)}
+.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.card.miss{border-color:var(--err)}
+.q-title{font-size:16px;font-weight:600;margin:0 0 4px}
+.q-title .n{color:var(--acc);margin-right:6px}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin:0 4px 6px 0;background:#eef1f4;color:#44515e}
+.tag.req{background:var(--acc-soft);color:#8a4a10}
+.help{color:var(--mute);font-size:14px;margin:4px 0 8px}
+.missmsg{display:none;color:var(--err);font-size:13px;margin-top:8px}
+.card.miss .missmsg{display:block}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;cursor:pointer;min-height:46px}
+.opt input{margin:4px 0 0;width:18px;height:18px;accent-color:var(--acc);flex:none}
+.opt:has(input:checked){border-color:var(--acc);background:#fdf6ee}
+.opt small{display:block;color:var(--mute);font-size:13px}
+.row{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:10px}
+.row:first-of-type{border-top:0;margin-top:4px;padding-top:4px}
+.row-label{font-weight:600;font-size:15px}
+.row-desc{color:var(--mute);font-size:13px}
+.scale{display:flex;justify-content:space-between;gap:6px;margin:10px 0 4px;max-width:340px}
+.scale label{flex:1;display:flex;justify-content:center;cursor:pointer}
+.scale input{position:absolute;opacity:0;width:1px;height:1px}
+.scale span{width:44px;height:44px;border:1.5px solid #c5ccd4;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;background:#fff}
+.scale input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}
+.scale input:focus-visible+span{outline:3px solid #f0c79f;outline-offset:2px}
+.ends{display:flex;justify-content:space-between;max-width:340px;font-size:12px;color:var(--mute)}
+.extras{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{cursor:pointer}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-block;font-size:13px;padding:7px 12px;border:1px solid #c5ccd4;border-radius:999px;background:#fff;color:#44515e}
+.chip input:checked+span{background:#44515e;border-color:#44515e;color:#fff}
+.chip input:focus-visible+span{outline:3px solid #c5ccd4;outline-offset:2px}
+textarea,input[type=text]{width:100%;font:inherit;padding:10px 12px;border:1px solid #c5ccd4;border-radius:10px;margin-top:8px;background:#fff;color:var(--ink)}
+textarea{min-height:88px;resize:vertical}
+textarea:focus,input[type=text]:focus{outline:2px solid #f0c79f;border-color:var(--acc)}
+.subq{margin-top:14px;font-size:14px;color:#3b4652}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(246,244,239,.96);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.nav-in{max-width:680px;margin:0 auto;display:flex;gap:10px}
+button{font:inherit;border-radius:12px;padding:13px 18px;border:1px solid #c5ccd4;background:#fff;color:var(--ink);cursor:pointer;min-height:48px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;flex:1}
+button:disabled{opacity:.5;cursor:default}
+.notice{font-size:14px;color:var(--err);margin:10px 0 0;min-height:20px}
+.test{background:#fff8e8;border:1px solid #f0dca8;border-radius:10px;padding:8px 12px;font-size:13px;margin-top:10px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.center{text-align:center;padding:40px 8px}
+.center h1{margin-bottom:10px}
+ul.plain{margin:8px 0;padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar" id="bar" hidden>
+    <div class="bar-top"><span id="barLabel"></span><span id="barCount"></span></div>
+    <div class="track"><div class="fill" id="barFill"></div></div>
+  </div>
+  <div id="view"></div>
+  <div class="hp" aria-hidden="true"><label>이 칸은 비워 두세요<input type="text" id="hp" tabindex="-1" autocomplete="off"></label></div>
+</main>
+<div class="nav" id="nav" hidden><div class="nav-in">
+  <button type="button" id="prev">이전</button>
+  <button type="button" id="next" class="primary">다음</button>
+</div></div>
+
+<script>
+/* ===== 설정. 여기만 고치면 됩니다 ===== */
+var CONFIG = {
+  ENDPOINT: 'https://script.google.com/macros/s/AKfycbwHVG4F5xJ6Zh8s-L3MDJdpKPaFpvEueP2q83gXN5L-XQAS--0ZVHRQlNr8AE1kWgI/exec',                 // Apps Script 웹 앱 /exec 주소. 비어 있으면 테스트 모드(저장 안 됨)
+  FORM_VERSION: 'bwm-demo-v2',
+  STRICT_REQUIRED: true,        // false로 바꾸면 필수 문항도 한 번 안내 후 넘어갈 수 있음
+  DRAFT_KEY: 'bwm_demo_survey_draft'
+};
+
+var SITS = [
+  { id: 'store', label: '편의점에서 장보기' },
+  { id: 'cafe',  label: '카페 아르바이트 면접 보기' },
+  { id: 'class', label: '학교 수업 듣기' }
+];
+var FEATURES = [
+  { id: 'context',  label: '상황·화면 속 단서', desc: '가게 진열대, 구인 안내, 강의 슬라이드, 물건과 장소' },
+  { id: 'voice',    label: '상대의 영어 목소리와 말', desc: '상대가 영어로 말하고 되묻는 장면' },
+  { id: 'reaction', label: '상대의 반응', desc: '말풍선 아이콘(듣는 중, 말하는 중, 답답함)과 인내심 표시' },
+  { id: 'bear',     label: '곰이 사람으로 변하는 모습', desc: '내가 알아들을수록 상대가 곰에서 사람으로 바뀜' },
+  { id: 'phone',    label: '폰 번역', desc: '들은 말을 한국어로 보기, 한국어로 말해 영어로 옮기기' },
+  { id: 'quick',    label: '빠른 대답 버튼', desc: 'Water. / This one. / Sorry? 등 6개' },
+  { id: 'gesture',  label: '가리키기·손짓', desc: '가리키기, 물건 들기, 엄지 척, 손바닥, 손 흔들기' },
+  { id: 'note',     label: '노트의 단어 페이지와 영수증', desc: '처음 쓴 표현, 해결 방법, 곰 지수 기록' },
+  { id: 'caption',  label: '강의 자막', desc: '수업 장면의 자막', onlyIf: 'class' }
+];
+
+var A = {};          // 답안
+var step = 0;        // 0 인트로, 1~4 설문, 5 완료
+var startedAt = null;
+var responseId = null;
+var sending = false;
+var softWarned = false;
+
+function played() { return SITS.filter(function (s) { return (A.q1_played || []).indexOf(s.id) !== -1; }); }
+function has(key, code) { return (A[key] || []).indexOf(code) !== -1; }
+
+var STEPS = [
+  { title: '① 플레이한 상황', qs: [
+    { id: 'q1_played', n: 'Q1', type: 'multi', req: true, title: '어떤 상황을 플레이했나요?', tags: ['복수 선택'],
+      options: SITS.map(function (s) { return { code: s.id, label: s.label }; }) }
+  ]},
+  { title: '② 상황별 영어 경험', qs: [
+    { id: 'q2', n: 'Q2', type: 'matrix', req: true, title: '플레이한 상황에서 상대가 영어로 무엇을 말하거나 묻는지 얼마나 이해했나요?',
+      rows: played, lo: '거의 이해하지 못했다', hi: '거의 다 이해했다' },
+    { id: 'q3', n: 'Q3', type: 'matrix', req: true, title: '그 상황에서 내가 영어로 할 말이나 대답을 얼마나 쉽게 떠올릴 수 있었나요?',
+      rows: played, lo: '전혀 떠오르지 않았다', hi: '바로 떠올랐다', extras: [{ code: 'na', label: '영어로 답하는 장면이 없었다' }] },
+    { id: 'q4_words', n: 'Q4', type: 'textarea', req: true, title: '지금 기억나는 영어 단어나 표현이 있다면, 어느 상황에서 어떻게 쓰였는지 적어주세요.',
+      help: "기억나는 게 없다면 '없음'이라고 적어주세요." },
+    { id: 'q5_stuck', n: 'Q5', type: 'textarea', title: '영어가 막힌 순간이 있었나요? 있었다면 어느 상황에서 무엇이 어려웠나요?',
+      help: '예: 말이 너무 빨랐다, 단어를 몰랐다, 뜻은 알았지만 대답이 떠오르지 않았다, 다음에 뭘 해야 할지 몰랐다.' }
+  ]},
+  { title: '③ 이 게임의 언어 학습 방식', qs: [
+    { id: 'q6_methods', n: 'Q6', type: 'multi', req: true, rerender: true, title: '상대와 의사소통할 때 주로 어떤 방법을 썼나요?', tags: ['복수 선택'],
+      options: [
+        { code: 'speak',   label: '영어로 직접 말했다', sub: '마이크' },
+        { code: 'quick',   label: '빠른 대답 버튼을 눌렀다', sub: 'Water. / This one. / Yes. / No. / Sorry? / Thank you.' },
+        { code: 'object',  label: '물건을 가리키거나 들어 보였다' },
+        { code: 'gesture', label: '손짓을 했다', sub: '손 흔들기, 엄지 척, 손바닥 등' },
+        { code: 'phone',   label: '폰 번역을 썼다' },
+        { code: 'failed',  label: '어떤 방법으로도 해결하지 못했다' }
+      ] },
+    { id: 'q7_phone_why', n: 'Q7', type: 'multi', rerender: true, title: '폰 번역을 쓴 이유는 무엇이었나요?', tags: ['복수 선택'],
+      show: function () { return has('q6_methods', 'phone'); },
+      options: [
+        { code: 'listen',  label: '상대가 한 말을 알아듣지 못해서' },
+        { code: 'express', label: '내가 할 영어를 몰라서' },
+        { code: 'check',   label: '내가 이해한 게 맞는지 확인하려고' },
+        { code: 'fast',    label: '빨리 해결하고 싶어서' },
+        { code: 'other',   label: '기타 (직접 입력)' }
+      ],
+      otherKey: 'q7_other' },
+    { id: 'q8', n: 'Q8', type: 'matrix', req: true, title: '아래 기능이 영어를 이해하거나 대답하는 데 얼마나 도움이 되었나요?',
+      rows: function () { return FEATURES.filter(function (f) { return !f.onlyIf || has('q1_played', f.onlyIf); }); },
+      lo: '전혀 도움 안 됨', hi: '매우 도움 됨', extras: [{ code: 'na', label: '쓰거나 보지 않음' }] },
+    { id: 'q9_feedback', n: 'Q9', type: 'scale', req: true, title: '내가 한 말이나 행동이 상대에게 통했는지 알 수 있었나요?',
+      lo: '전혀 알 수 없었다', hi: '바로 알 수 있었다',
+      textKey: 'q9_how', textLabel: '(선택) 무엇을 보고 알았나요? 예: 상대의 대답, 표정, 곰이 변하는 모습, 영수증' },
+    { id: 'q10', n: 'Q10', type: 'matrix', req: true, title: '아래 문장에 얼마나 동의하나요?',
+      rows: function () { return [
+        { id: 'method', label: '정답을 고르지 않고 상황 속에서 직접 말하고 반응을 보는 방식이 영어를 익히는 데 도움이 될 것 같다.' },
+        { id: 'burden', label: '영어를 모르는 상태로 시작해도 부담이 크지 않았다.' },
+        { id: 'reuse',  label: '새로 들은 표현을 다음 장면이나 노트에서 다시 보고 써보고 싶어졌다.' }
+      ]; }, lo: '전혀 그렇지 않다', hi: '매우 그렇다', plainRows: true },
+    { id: 'q11_note', n: 'Q11', type: 'scale', req: true, title: '앱이나 교재로 단어를 외우는 기존 방식과 비교해, 이 게임의 단어장(노트)을 어떻게 생각하나요?',
+      help: '〈Bear with Me〉의 단어장(노트)은 단어를 미리 외우게 하지 않습니다. 상황 속에서 내가 실제로 말한 영어를, 그때의 대화(상대의 질문, 한국어 번역, 내 대답)와 함께 모아서 보여줍니다. 이렇게 모인 단어는 상대의 말에도 영향을 줍니다. 상대는 가능한 한 내가 아는 단어로 말하려 하고, 내가 모르는 단어가 나오면 상대가 잠깐 곰처럼 보입니다.',
+      lo: '기존 방식이 훨씬 낫다', hi: '이 단어장이 훨씬 낫다', extras: [{ code: 'na', label: '노트를 열어보지 않았다' }],
+      textKey: 'q11_why', textLabel: '(선택) 그렇게 생각한 이유를 적어주세요. 기존 방식과 비교해 좋았던 점이나 아쉬웠던 점이면 됩니다.' }
+  ]},
+  { title: '④ 실제 상황 자신감과 개선점', qs: [
+    { id: 'q12', n: 'Q12', type: 'matrix', req: true, title: '비슷한 상황을 현실에서 만난다면, 영어를 써볼 자신이 얼마나 있나요?',
+      rows: played, lo: '전혀 자신 없다', hi: '매우 자신 있다' },
+    { id: 'q13_change', n: 'Q13', type: 'textarea', title: '영어를 더 잘 이해하거나 연습할 수 있도록, 게임에서 한 가지를 바꾼다면 무엇이 좋을까요?' }
+  ]}
+];
+
+/* ===== 임시 저장 ===== */
+function saveDraft() {
+  try { localStorage.setItem(CONFIG.DRAFT_KEY, JSON.stringify({ A: A, step: step, startedAt: startedAt, responseId: responseId })); } catch (e) {}
+}
+function loadDraft() {
+  try {
+    var d = JSON.parse(localStorage.getItem(CONFIG.DRAFT_KEY) || 'null');
+    if (d && d.A && d.step >= 1 && d.step <= STEPS.length) { A = d.A; step = d.step; startedAt = d.startedAt; responseId = d.responseId; }
+  } catch (e) {}
+}
+function clearDraft() { try { localStorage.removeItem(CONFIG.DRAFT_KEY); } catch (e) {} }
+function newId() {
+  try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+  return 'r-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+
+/* ===== 그리기 ===== */
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function visible(q) { return !q.show || q.show(); }
+
+function scaleHtml(key, lo, hi, extras) {
+  var v = A[key], h = '<div class="scale" role="radiogroup">';
+  for (var i = 1; i <= 5; i++) {
+    h += '<label><input type="radio" name="' + key + '" value="' + i + '"' + (v === i ? ' checked' : '') + '><span>' + i + '</span></label>';
+  }
+  h += '</div><div class="ends"><span>1 ' + esc(lo) + '</span><span>5 ' + esc(hi) + '</span></div>';
+  if (extras && extras.length) {
+    h += '<div class="extras">';
+    extras.forEach(function (x) {
+      h += '<label class="chip"><input type="radio" name="' + key + '" value="' + x.code + '"' + (v === x.code ? ' checked' : '') + '><span>' + esc(x.label) + '</span></label>';
+    });
+    h += '</div>';
+  }
+  return h;
+}
+
+function qHtml(q) {
+  var h = '<section class="card" data-q="' + q.id + '"><p class="q-title"><span class="n">' + q.n + '</span>' + esc(q.title) + '</p>';
+  h += '<span class="tag' + (q.req ? ' req' : '') + '">' + (q.req ? '필수' : '선택') + '</span>';
+  (q.tags || []).forEach(function (t) { h += '<span class="tag">' + esc(t) + '</span>'; });
+  if (q.help) h += '<p class="help">' + esc(q.help) + '</p>';
+
+  if (q.type === 'multi') {
+    q.options.forEach(function (o) {
+      h += '<label class="opt"><input type="checkbox" name="' + q.id + '" value="' + o.code + '"' + (has(q.id, o.code) ? ' checked' : '') + '><span>' + esc(o.label) + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</span></label>';
+    });
+    if (q.otherKey && has(q.id, 'other')) {
+      h += '<input type="text" name="' + q.otherKey + '" maxlength="300" placeholder="직접 입력" value="' + esc(A[q.otherKey] || '') + '">';
+    }
+  } else if (q.type === 'matrix') {
+    q.rows().forEach(function (r) {
+      h += '<div class="row"><div class="row-label"' + (q.plainRows ? ' style="font-weight:500"' : '') + '>' + esc(r.label) + '</div>';
+      if (r.desc) h += '<div class="row-desc">' + esc(r.desc) + '</div>';
+      h += scaleHtml(q.id + '_' + r.id, q.lo, q.hi, q.extras) + '</div>';
+    });
+  } else if (q.type === 'scale') {
+    h += scaleHtml(q.id, q.lo, q.hi, q.extras);
+    if (q.textKey) h += '<p class="subq">' + esc(q.textLabel) + '</p><textarea name="' + q.textKey + '" maxlength="1500">' + esc(A[q.textKey] || '') + '</textarea>';
+  } else if (q.type === 'textarea') {
+    h += '<textarea name="' + q.id + '" maxlength="1500">' + esc(A[q.id] || '') + '</textarea>';
+  }
+  h += '<p class="missmsg">이 문항에 답해 주세요.</p></section>';
+  return h;
+}
+
+var $ = function (id) { return document.getElementById(id); };
+
+function render(keepScroll) {
+  var view = $('view'), y = window.scrollY;
+  var inSurvey = step >= 1 && step <= STEPS.length;
+  $('bar').hidden = !inSurvey; $('nav').hidden = !inSurvey;
+
+  if (step === 0) {
+    view.innerHTML = '<h1>〈Bear with Me〉 데모 플레이 설문</h1><p class="sub">13문항 · 약 5분</p>' +
+      '<div class="card"><p style="margin:0">이 설문은 데모를 플레이하면서 일상 속 영어를 이해하고 사용한 경험, 그리고 게임이 영어를 익히도록 돕는 방식이 어땠는지 알아보기 위한 것입니다. 영어 실력을 평가하는 설문이 아니니, 직접 해본 상황을 기준으로 편하게 답해주세요.</p>' +
+      '<ul class="plain help"><li>응답은 익명으로 저장되며 이름이나 연락처를 묻지 않습니다.</li><li>제출 전에 그만두시면 아무것도 저장되지 않습니다.</li></ul></div>' +
+      (CONFIG.ENDPOINT ? '' : '<div class="test">테스트 모드입니다. 저장 주소가 설정되지 않아 응답이 저장되지 않습니다.</div>') +
+      '<button type="button" class="primary" id="start" style="width:100%;margin-top:14px">설문 시작</button>';
+    $('start').onclick = function () { A = {}; startedAt = Date.now(); responseId = newId(); step = 1; saveDraft(); render(); };
+  } else if (inSurvey) {
+    var s = STEPS[step - 1];
+    view.innerHTML = '<h2>' + esc(s.title) + '</h2>' + s.qs.filter(visible).map(qHtml).join('') + '<p class="notice" id="notice" role="status"></p>';
+    $('barLabel').textContent = s.title;
+    $('barCount').textContent = step + ' / ' + STEPS.length;
+    $('barFill').style.width = (step / STEPS.length * 100) + '%';
+    $('prev').hidden = false;
+    $('next').textContent = step === STEPS.length ? '제출' : '다음';
+    $('next').disabled = false;
+  } else {
+    view.innerHTML = '<div class="center"><h1>응답이 제출되었습니다</h1><p>플레이하고 의견 남겨 주셔서 감사합니다.</p>' +
+      (CONFIG.ENDPOINT ? '' : '<div class="test">테스트 모드라 실제로 저장되지는 않았습니다.</div>') +
+      '<button type="button" id="again" style="margin-top:24px">새 응답 시작</button></div>';
+    $('again').onclick = function () { A = {}; step = 0; startedAt = null; responseId = null; clearDraft(); render(); };
+  }
+  if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
+}
+
+/* ===== 입력 처리 ===== */
+function findQ(key) {
+  var found = null;
+  STEPS.forEach(function (s) { s.qs.forEach(function (q) { if (q.id === key) found = q; }); });
+  return found;
+}
+$('view').addEventListener('change', function (e) {
+  var t = e.target; if (!t.name) return;
+  if (t.type === 'checkbox') {
+    var arr = (A[t.name] || []).slice(), i = arr.indexOf(t.value);
+    if (t.checked && i === -1) arr.push(t.value);
+    if (!t.checked && i !== -1) arr.splice(i, 1);
+    A[t.name] = arr;
+    var q = findQ(t.name);
+    if (q && q.rerender) render(true);
+  } else if (t.type === 'radio') {
+    A[t.name] = /^\d+$/.test(t.value) ? Number(t.value) : t.value;
+  }
+  var card = t.closest && t.closest('.card'); if (card) card.classList.remove('miss');
+  softWarned = false; saveDraft();
+});
+$('view').addEventListener('input', function (e) {
+  var t = e.target;
+  if (t.tagName === 'TEXTAREA' || t.type === 'text') {
+    A[t.name] = t.value;
+    var card = t.closest && t.closest('.card'); if (card) card.classList.remove('miss');
+    softWarned = false; saveDraft();
+  }
+});
+
+function answered(q) {
+  if (q.type === 'multi') return (A[q.id] || []).length > 0;
+  if (q.type === 'matrix') return q.rows().every(function (r) { var v = A[q.id + '_' + r.id]; return v !== undefined && v !== ''; });
+  if (q.type === 'scale') return A[q.id] !== undefined && A[q.id] !== '';
+  return String(A[q.id] || '').trim().length > 0;
+}
+function validate() {
+  var missing = STEPS[step - 1].qs.filter(function (q) { return visible(q) && q.req && !answered(q); });
+  Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) { c.classList.remove('miss'); });
+  if (!missing.length) return true;
+  missing.forEach(function (q) { var c = document.querySelector('[data-q="' + q.id + '"]'); if (c) c.classList.add('miss'); });
+  var hardBlock = CONFIG.STRICT_REQUIRED || missing.some(function (q) { return q.id === 'q1_played'; });
+  if (!hardBlock && softWarned) return true;
+  softWarned = true;
+  $('notice').textContent = hardBlock ? '필수 문항 ' + missing.length + '개에 답해 주세요.' : '답하지 않은 문항이 있어요. 그대로 넘어가려면 한 번 더 눌러 주세요.';
+  var first = document.querySelector('.card.miss'); if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return false;
+}
+
+/* ===== 전송 ===== */
+function collect() {
+  var out = { duration_sec: startedAt ? Math.round((Date.now() - startedAt) / 1000) : '' };
+  STEPS.forEach(function (s) { s.qs.forEach(function (q) {
+    if (!visible(q)) return;
+    if (q.type === 'matrix') q.rows().forEach(function (r) { var k = q.id + '_' + r.id; if (A[k] !== undefined) out[k] = A[k]; });
+    else if (A[q.id] !== undefined) out[q.id] = A[q.id];
+    if (q.textKey && A[q.textKey]) out[q.textKey] = A[q.textKey];
+    if (q.otherKey && has(q.id, 'other') && A[q.otherKey]) out[q.otherKey] = A[q.otherKey];
+  }); });
+  return out;
+}
+function post(payload) {
+  return fetch(CONFIG.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j || j.ok !== true) throw new Error((j && j.error) || 'not_ok'); });
+}
+function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+function submit() {
+  if (sending) return;
+  sending = true;
+  $('next').disabled = true; $('prev').disabled = true;
+  $('notice').textContent = '보내는 중입니다.';
+  var payload = { kind: 'response', response_id: responseId, form_version: CONFIG.FORM_VERSION, hp: $('hp').value, answers: collect() };
+  var done = function () { sending = false; $('prev').disabled = false; clearDraft(); step = STEPS.length + 1; render(); };
+  if (!CONFIG.ENDPOINT) { try { console.log('테스트 모드 payload', payload); } catch (e) {} done(); return; }
+  var delays = [2000, 5000, 10000];
+  var attempt = function (i) {
+    return post(payload).catch(function (err) {
+      if (i >= delays.length) throw err;
+      $('notice').textContent = '연결이 불안정합니다. 다시 시도하는 중입니다. (' + (i + 1) + '/' + delays.length + ')';
+      return wait(delays[i]).then(function () { return attempt(i + 1); });
+    });
+  };
+  attempt(0).then(done).catch(function () {
+    sending = false;
+    $('prev').disabled = false; $('next').disabled = false;
+    $('next').textContent = '다시 보내기';
+    $('notice').textContent = '전송하지 못했습니다. 답안은 그대로 남아 있어요. 연결을 확인하고 다시 보내기를 눌러 주세요.';
+  });
+}
+
+$('next').onclick = function () {
+  if (sending || !validate()) return;
+  softWarned = false;
+  if (step === STEPS.length) { submit(); return; }
+  step++; saveDraft(); render();
+};
+$('prev').onclick = function () {
+  if (sending) return;
+  softWarned = false;
+  step = Math.max(0, step - 1);
+  if (step === 0) step = 1; else { saveDraft(); }
+  render();
+};
+
+loadDraft();
+render();
+</script>
+</body>
+</html>
